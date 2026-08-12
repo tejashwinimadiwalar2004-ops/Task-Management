@@ -1,0 +1,1045 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Task | TaskFlow</title>
+
+    <style>
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            color: #172033;
+
+            background:
+                radial-gradient(
+                    circle at 10% 20%,
+                    rgba(124, 92, 255, 0.20),
+                    transparent 30%
+                ),
+                radial-gradient(
+                    circle at 90% 80%,
+                    rgba(90, 180, 255, 0.18),
+                    transparent 30%
+                ),
+                linear-gradient(
+                    135deg,
+                    #f8f7ff,
+                    #eef4ff
+                );
+
+            overflow-x: hidden;
+        }
+
+
+        /* =====================================================
+           ANIMATED BACKGROUND
+        ===================================================== */
+
+        body::before,
+        body::after {
+            content: "";
+            position: fixed;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::before {
+            background: rgba(125, 92, 255, 0.15);
+            top: -120px;
+            left: -120px;
+            animation: floatOne 9s ease-in-out infinite;
+        }
+
+        body::after {
+            background: rgba(77, 166, 255, 0.15);
+            bottom: -120px;
+            right: -120px;
+            animation: floatTwo 11s ease-in-out infinite;
+        }
+
+        @keyframes floatOne {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(80px, 50px);
+            }
+        }
+
+        @keyframes floatTwo {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-70px, -50px);
+            }
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            width: 100%;
+            min-height: 76px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 6%;
+
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            border-bottom: 1px solid rgba(120, 120, 160, 0.15);
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+
+            animation: navbarDrop 0.8s ease forwards;
+        }
+
+        @keyframes navbarDrop {
+            from {
+                opacity: 0;
+                transform: translateY(-25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* =====================================================
+           LOGO
+        ===================================================== */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            text-decoration: none;
+            color: #172033;
+
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: linear-gradient(
+                135deg,
+                #7657ff,
+                #5b8cff
+            );
+
+            color: white;
+
+            box-shadow:
+                0 8px 25px rgba(105, 85, 255, 0.30);
+
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-4px);
+            }
+        }
+
+
+        /* =====================================================
+           USER AREA
+        ===================================================== */
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .admin-text {
+            font-size: 14px;
+            color: #65708a;
+        }
+
+        .admin-text strong {
+            color: #172033;
+        }
+
+        .logout-btn {
+            text-decoration: none;
+
+            padding: 9px 17px;
+
+            border-radius: 10px;
+
+            color: #5d43dc;
+
+            border: 1px solid rgba(101, 75, 220, 0.25);
+
+            background: rgba(255, 255, 255, 0.75);
+
+            transition: 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            color: white;
+
+            background: #6d50e8;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 8px 20px rgba(109, 80, 232, 0.25);
+        }
+
+
+        /* =====================================================
+           MAIN
+        ===================================================== */
+
+        .page-wrapper {
+            width: 100%;
+            max-width: 1050px;
+
+            margin: 0 auto;
+
+            padding: 55px 25px 80px;
+
+            animation: pageAppear 0.9s ease forwards;
+        }
+
+        @keyframes pageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* =====================================================
+           BACK BUTTON
+        ===================================================== */
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            margin-bottom: 25px;
+
+            text-decoration: none;
+
+            color: #6549d8;
+
+            font-weight: 600;
+
+            transition: 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: #3926a5;
+            transform: translateX(-5px);
+        }
+
+
+        /* =====================================================
+           PAGE HEADING
+        ===================================================== */
+
+        .page-label {
+            color: #7657e8;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            letter-spacing: 2px;
+
+            text-transform: uppercase;
+
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-size: clamp(34px, 5vw, 52px);
+
+            line-height: 1.05;
+
+            margin-bottom: 12px;
+
+            color: #151c32;
+        }
+
+        .page-description {
+            font-size: 17px;
+
+            color: #69748d;
+
+            margin-bottom: 35px;
+        }
+
+
+        /* =====================================================
+           FORM CARD
+        ===================================================== */
+
+        .form-card {
+            position: relative;
+
+            background: rgba(255, 255, 255, 0.86);
+
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+
+            border: 1px solid rgba(130, 130, 170, 0.18);
+
+            border-radius: 28px;
+
+            padding: 42px;
+
+            box-shadow:
+                0 25px 70px rgba(46, 42, 100, 0.12);
+
+            overflow: hidden;
+
+            animation: cardEnter 1s ease forwards;
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(35px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .form-card::before {
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 0;
+
+            width: 100%;
+            height: 5px;
+
+            background: linear-gradient(
+                90deg,
+                #7657ff,
+                #5b9cff,
+                #7657ff
+            );
+
+            background-size: 200% 100%;
+
+            animation: gradientMove 4s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0%;
+            }
+
+            100% {
+                background-position: 200%;
+            }
+        }
+
+
+        /* =====================================================
+           FORM HEADING
+        ===================================================== */
+
+        .form-heading {
+            font-size: 28px;
+
+            margin-bottom: 7px;
+
+            color: #182039;
+        }
+
+        .form-subheading {
+            color: #748097;
+
+            margin-bottom: 30px;
+        }
+
+
+        /* =====================================================
+           FORM GROUP
+        ===================================================== */
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+
+            margin-bottom: 9px;
+
+            font-size: 14px;
+
+            font-weight: 700;
+
+            color: #27304a;
+        }
+
+        .required {
+            color: #7657ff;
+        }
+
+
+        /* =====================================================
+           INPUTS
+        ===================================================== */
+
+        .input,
+        .textarea,
+        .select {
+            width: 100%;
+
+            border: 1px solid #dfe3ee;
+
+            border-radius: 14px;
+
+            padding: 15px 17px;
+
+            font-family: inherit;
+
+            font-size: 15px;
+
+            color: #202840;
+
+            background: rgba(250, 251, 255, 0.95);
+
+            outline: none;
+
+            transition:
+                border-color 0.3s ease,
+                box-shadow 0.3s ease,
+                transform 0.3s ease,
+                background 0.3s ease;
+        }
+
+        .input:hover,
+        .textarea:hover,
+        .select:hover {
+            border-color: #bcb4f5;
+        }
+
+        .input:focus,
+        .textarea:focus,
+        .select:focus {
+            border-color: #7456eb;
+
+            background: white;
+
+            box-shadow:
+                0 0 0 4px rgba(116, 86, 235, 0.10),
+                0 8px 25px rgba(116, 86, 235, 0.08);
+
+            transform: translateY(-2px);
+        }
+
+        .textarea {
+            min-height: 145px;
+
+            resize: vertical;
+
+            line-height: 1.6;
+        }
+
+        .input::placeholder,
+        .textarea::placeholder {
+            color: #a4acc0;
+        }
+
+
+        /* =====================================================
+           TWO COLUMN AREA
+        ===================================================== */
+
+        .form-row {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 22px;
+        }
+
+
+        /* =====================================================
+           DATE
+        ===================================================== */
+
+        input[type="date"] {
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           HELP TEXT
+        ===================================================== */
+
+        .help-text {
+            margin-top: 8px;
+
+            color: #8a92a6;
+
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           BUTTON AREA
+        ===================================================== */
+
+        .button-row {
+            display: flex;
+
+            justify-content: flex-end;
+
+            align-items: center;
+
+            gap: 15px;
+
+            margin-top: 35px;
+
+            padding-top: 25px;
+
+            border-top: 1px solid #eceef5;
+        }
+
+        .btn {
+            border: none;
+
+            text-decoration: none;
+
+            cursor: pointer;
+
+            padding: 14px 25px;
+
+            border-radius: 13px;
+
+            font-family: inherit;
+
+            font-size: 15px;
+
+            font-weight: 700;
+
+            transition: 0.3s ease;
+        }
+
+        .cancel-btn {
+            color: #68738a;
+
+            background: #f1f3f8;
+        }
+
+        .cancel-btn:hover {
+            background: #e5e8f0;
+
+            transform: translateY(-2px);
+        }
+
+        .submit-btn {
+            color: white;
+
+            background: linear-gradient(
+                135deg,
+                #7657ff,
+                #5b83ee
+            );
+
+            box-shadow:
+                0 10px 25px rgba(105, 82, 235, 0.28);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+
+            box-shadow:
+                0 15px 35px rgba(105, 82, 235, 0.38);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+
+        /* =====================================================
+           BOTTOM MESSAGE
+        ===================================================== */
+
+        .bottom-tip {
+            text-align: center;
+
+            margin-top: 30px;
+
+            color: #8992a8;
+
+            font-size: 14px;
+        }
+
+        .bottom-tip span {
+            color: #7657ff;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 800px) {
+
+            .navbar {
+                padding: 0 25px;
+            }
+
+            .page-wrapper {
+                padding-top: 35px;
+            }
+
+            .form-card {
+                padding: 28px 22px;
+
+                border-radius: 22px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title {
+                font-size: 38px;
+            }
+        }
+
+
+        @media (max-width: 550px) {
+
+            .admin-text {
+                display: none;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            .logo-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .button-row {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+
+            .page-title {
+                font-size: 34px;
+            }
+        }
+
+
+        /* =====================================================
+           REDUCED MOTION
+        ===================================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- =====================================================
+         NAVBAR
+    ===================================================== -->
+
+    <nav class="navbar">
+
+        <a href="{% url 'dashboard' %}" class="logo">
+
+            <span class="logo-icon">✓</span>
+
+            <span>TaskFlow</span>
+
+        </a>
+
+
+        <div class="user-area">
+
+            <div class="admin-text">
+                Administrator
+                <strong>{{ request.user.username }}</strong>
+            </div>
+
+            <a href="{% url 'logout' %}" class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ===================================================== -->
+
+    <main class="page-wrapper">
+
+        <a href="{% url 'dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+
+
+        <div class="page-label">
+            ✨ Task Management
+        </div>
+
+        <h1 class="page-title">
+            Create New Task
+        </h1>
+
+        <p class="page-description">
+            Add a new task and keep your work organized.
+        </p>
+
+
+        <!-- =================================================
+             FORM CARD
+        ================================================= -->
+
+        <div class="form-card">
+
+            <h2 class="form-heading">
+                Task Details
+            </h2>
+
+            <p class="form-subheading">
+                Fill in the information below to create your task.
+            </p>
+
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+
+                <!-- TASK TITLE -->
+
+                <div class="form-group">
+
+                    <label
+                        for="title"
+                        class="form-label"
+                    >
+                        📝 Task Title
+                        <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        class="input"
+                        placeholder="Enter your task title"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="form-group">
+
+                    <label
+                        for="description"
+                        class="form-label"
+                    >
+                        📄 Description
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="textarea"
+                        placeholder="Describe what needs to be done..."
+                    ></textarea>
+
+                    <div class="help-text">
+                        Add some details to help you remember the task.
+                    </div>
+
+                </div>
+
+
+                <!-- PRIORITY + STATUS -->
+
+                <div class="form-row">
+
+
+                    <!-- PRIORITY -->
+
+                    <div class="form-group">
+
+                        <label
+                            for="priority"
+                            class="form-label"
+                        >
+                            🎯 Priority
+                        </label>
+
+                        <select
+                            id="priority"
+                            name="priority"
+                            class="select"
+                        >
+
+                            <option value="Low">
+                                🟢 Low
+                            </option>
+
+                            <option value="Medium" selected>
+                                🟡 Medium
+                            </option>
+
+                            <option value="High">
+                                🔴 High
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- STATUS -->
+
+                    <div class="form-group">
+
+                        <label
+                            for="status"
+                            class="form-label"
+                        >
+                            📌 Status
+                        </label>
+
+                        <select
+                            id="status"
+                            name="status"
+                            class="select"
+                        >
+
+                            <option value="Pending" selected>
+                                ⏳ Pending
+                            </option>
+
+                            <option value="In Progress">
+                                🔄 In Progress
+                            </option>
+
+                            <option value="Completed">
+                                ✅ Completed
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DUE DATE -->
+
+                <div class="form-group">
+
+                    <label
+                        for="due_date"
+                        class="form-label"
+                    >
+                        📅 Due Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="due_date"
+                        name="due_date"
+                        class="input"
+                    >
+
+                </div>
+
+
+                <!-- BUTTONS -->
+
+                <div class="button-row">
+
+                    <a
+                        href="{% url 'dashboard' %}"
+                        class="btn cancel-btn"
+                    >
+                        ← Cancel
+                    </a>
+
+
+                    <button
+                        type="submit"
+                        class="btn submit-btn"
+                    >
+                        Create Task →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- =================================================
+             BOTTOM TIP
+        ================================================= -->
+
+        <div class="bottom-tip">
+
+            💡 <span>Small steps every day</span>
+            lead to big results.
+
+        </div>
+
+    </main>
+
+
+    <!-- =====================================================
+         SMALL JAVASCRIPT
+    ===================================================== -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const form = document.querySelector("form");
+
+            const submitButton =
+                document.querySelector(".submit-btn");
+
+
+            form.addEventListener("submit", function () {
+
+                submitButton.innerHTML =
+                    "Creating Task...";
+
+                submitButton.style.opacity = "0.75";
+
+                submitButton.style.pointerEvents = "none";
+
+            });
+
+
+            /*
+             * Add a small animation when inputs
+             * are focused.
+             */
+
+            const fields =
+                document.querySelectorAll(
+                    ".input, .textarea, .select"
+                );
+
+            fields.forEach(function (field) {
+
+                field.addEventListener("focus", function () {
+
+                    this.parentElement.style.transform =
+                        "translateY(-2px)";
+
+                });
+
+                field.addEventListener("blur", function () {
+
+                    this.parentElement.style.transform =
+                        "translateY(0)";
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

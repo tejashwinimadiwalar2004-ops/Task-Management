@@ -1,0 +1,657 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/dashboard.css' %}">
+
+</head>
+
+<body>
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="navbar">
+
+    <div class="navbar-inner">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                ✓
+            </div>
+
+            <span>TaskFlow</span>
+
+        </div>
+
+
+        <div class="nav-right">
+
+            <div class="user-avatar">
+                {{ request.user.username|first|upper }}
+            </div>
+
+            <div class="welcome-text">
+                Welcome
+                <strong>{{ request.user.username }}</strong>
+            </div>
+
+            <a href="{% url 'logout' %}"
+               class="logout-btn">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+<!-- =====================================================
+     MAIN DASHBOARD
+===================================================== -->
+
+<main class="dashboard-container">
+
+
+    <!-- =================================================
+         HERO
+    ================================================== -->
+
+    <section class="hero-section">
+
+        <div class="hero-decoration hero-decoration-one"></div>
+        <div class="hero-decoration hero-decoration-two"></div>
+
+        <div class="hero-content">
+
+            <div class="workspace-label">
+                YOUR WORKSPACE
+            </div>
+
+            <h1>
+                Good to see you,
+                <span>{{ request.user.username }}</span> 👋
+            </h1>
+
+            <p>
+                Organize your work, track your progress
+                and stay productive.
+            </p>
+
+        </div>
+
+
+        <a href="{% url 'add_task' %}"
+           class="add-task-btn">
+
+            <span>+</span>
+
+            Add New Task
+
+        </a>
+
+    </section>
+
+
+
+    <!-- =================================================
+         STATISTICS
+    ================================================== -->
+
+    <section class="stats-grid">
+
+
+        <!-- TOTAL -->
+
+        <div class="stat-card total-card">
+
+            <div class="stat-icon">
+                📋
+            </div>
+
+            <div class="stat-content">
+
+                <div class="stat-number counter"
+                     data-value="{{ total_tasks }}">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    Total Tasks
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- PENDING -->
+
+        <div class="stat-card pending-card">
+
+            <div class="stat-icon">
+                ⏳
+            </div>
+
+            <div class="stat-content">
+
+                <div class="stat-number counter"
+                     data-value="{{ pending_tasks }}">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    Pending
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- IN PROGRESS -->
+
+        <div class="stat-card progress-card">
+
+            <div class="stat-icon">
+                🚀
+            </div>
+
+            <div class="stat-content">
+
+                <div class="stat-number counter"
+                     data-value="{{ progress_tasks }}">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    In Progress
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- COMPLETED -->
+
+        <div class="stat-card completed-card">
+
+            <div class="stat-icon">
+                ✅
+            </div>
+
+            <div class="stat-content">
+
+                <div class="stat-number counter"
+                     data-value="{{ completed_tasks }}">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    Completed
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- OVERDUE -->
+
+        <div class="stat-card overdue-card">
+
+            <div class="stat-icon">
+                ⚠️
+            </div>
+
+            <div class="stat-content">
+
+                <div class="stat-number counter"
+                     data-value="{{ overdue_tasks }}">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    Overdue
+                </div>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+
+    <!-- =================================================
+         PRODUCTIVITY
+    ================================================== -->
+
+    <section class="productivity-card">
+
+        <div class="productivity-content">
+
+            <div class="productivity-label">
+                PRODUCTIVITY
+            </div>
+
+            <h2>
+                Keep up the great work 🚀
+            </h2>
+
+            <p>
+                Your completed tasks are helping you
+                move closer to your goals.
+            </p>
+
+        </div>
+
+
+        <div class="completion-area">
+
+            <div class="completion-header">
+
+                <span>
+                    Completion Rate
+                </span>
+
+                <strong>
+                    {{ completion_rate }}%
+                </strong>
+
+            </div>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     data-progress="{{ completion_rate }}">
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =================================================
+         TASK MANAGEMENT
+    ================================================== -->
+
+    <section class="task-section"
+             id="tasks">
+
+
+        <!-- HEADER -->
+
+        <div class="task-section-header">
+
+            <div>
+
+                <div class="section-label">
+                    TASK MANAGEMENT
+                </div>
+
+                <h2>
+                    My Tasks
+                </h2>
+
+                <p>
+                    Manage, search and organize your tasks.
+                </p>
+
+            </div>
+
+
+            <a href="{% url 'add_task' %}"
+               class="add-task-btn">
+
+                <span>+</span>
+
+                Add Task
+
+            </a>
+
+        </div>
+
+
+
+        <!-- =================================================
+             SEARCH
+        ================================================== -->
+
+        <div class="task-tools">
+
+
+            <div class="search-wrapper">
+
+                <span class="search-icon">
+                    🔍
+                </span>
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="search-input"
+                    placeholder="Search tasks by title, description or status..."
+                    autocomplete="off"
+                >
+
+                <button
+                    type="button"
+                    id="clearSearchBtn"
+                    class="clear-search-btn"
+                    title="Clear search">
+
+                    ×
+
+                </button>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 FILTER BUTTONS
+            ================================================== -->
+
+            <div class="filter-buttons">
+
+
+                <button
+                    type="button"
+                    class="filter-btn active"
+                    data-filter="all">
+
+                    All
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="Pending">
+
+                    Pending
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="In Progress">
+
+                    In Progress
+
+                </button>
+
+
+                <button
+                    type="button"
+                    class="filter-btn"
+                    data-filter="Completed">
+
+                    Completed
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             TASKS
+        ================================================== -->
+
+        <div class="tasks-container"
+             id="tasksContainer">
+
+
+            {% if tasks %}
+
+                {% for task in tasks %}
+
+
+                <article
+                    class="task-card"
+                    data-title="{{ task.title|lower }}"
+                    data-description="{{ task.description|default:''|lower }}"
+                    data-status="{{ task.status|lower }}"
+                    data-priority="{{ task.priority|lower }}"
+                >
+
+
+                    <!-- TOP -->
+
+                    <div class="task-top">
+
+                        <div class="task-main">
+
+                            <div class="task-dot"></div>
+
+                            <div>
+
+                                <h3>
+                                    {{ task.title }}
+                                </h3>
+
+                                <p class="task-description">
+                                    {{ task.description }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <span class="priority-badge
+                            {{ task.priority|lower }}">
+
+                            {{ task.priority }}
+
+                        </span>
+
+                    </div>
+
+
+
+                    <!-- INFORMATION -->
+
+                    <div class="task-info-row">
+
+
+                        <div class="task-detail">
+
+                            <span class="detail-label">
+                                STATUS
+                            </span>
+
+                            <span class="status-badge
+                                {{ task.status|lower|cut:' ' }}">
+
+                                {{ task.status }}
+
+                            </span>
+
+                        </div>
+
+
+
+                        <div class="task-detail">
+
+                            <span class="detail-label">
+                                DUE DATE
+                            </span>
+
+                            <span class="due-date">
+
+                                📅 {{ task.due_date }}
+
+                            </span>
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="task-actions">
+
+
+                        <a
+                            href="{% url 'edit_task' task.id %}"
+                            class="task-action edit-action">
+
+                            ✏️ Edit
+
+                        </a>
+
+
+                        <a
+                            href="{% url 'delete_task' task.id %}"
+                            class="task-action delete-action"
+                            onclick="return confirm('Are you sure you want to delete this task?');">
+
+                            🗑️ Delete
+
+                        </a>
+
+
+                    </div>
+
+
+                </article>
+
+
+                {% endfor %}
+
+
+            {% else %}
+
+
+                <!-- NO TASKS AT ALL -->
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        📋
+                    </div>
+
+                    <h3>
+                        No Tasks Yet
+                    </h3>
+
+                    <p>
+                        You don't have any tasks yet.
+                        Create your first task to get started.
+                    </p>
+
+                    <a href="{% url 'add_task' %}"
+                       class="add-task-btn">
+
+                        + Create Your First Task
+
+                    </a>
+
+                </div>
+
+
+            {% endif %}
+
+
+        </div>
+
+
+
+        <!-- =================================================
+             NO SEARCH/FILTER RESULTS
+        ================================================== -->
+
+        <div
+            id="noResults"
+            class="no-results"
+            style="display: none;">
+
+            <div class="no-results-icon">
+                🔍
+            </div>
+
+            <h3>
+                No matches found
+            </h3>
+
+            <p>
+                We couldn't find any task matching your search.
+            </p>
+
+            <button
+                type="button"
+                id="clearResultsBtn"
+                class="clear-results-btn">
+
+                Clear Search
+
+            </button>
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+
+<!-- =====================================================
+     TOAST
+===================================================== -->
+
+<div id="toast"
+     class="toast">
+
+    <span class="toast-icon">
+        ✓
+    </span>
+
+    <span id="toastMessage">
+        Task updated successfully!
+    </span>
+
+</div>
+
+
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+
+</body>
+
+</html>

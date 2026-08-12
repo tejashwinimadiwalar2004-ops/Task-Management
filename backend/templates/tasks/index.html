@@ -1,0 +1,2033 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | Smart Task Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+
+        /* =====================================================
+           RESET
+        ===================================================== */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: #f8f9ff;
+            color: #14182b;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+        }
+
+
+        /* =====================================================
+           VARIABLES
+        ===================================================== */
+
+        :root {
+            --primary: #5b3df5;
+            --primary-dark: #4930d8;
+            --text: #14182b;
+            --muted: #6f768b;
+            --white: #ffffff;
+            --light: #f5f6ff;
+            --border: #e7e8f5;
+        }
+
+
+        /* =====================================================
+           ANIMATED BACKGROUND
+        ===================================================== */
+
+        .page {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .background-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(70px);
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 8s ease-in-out infinite;
+        }
+
+        .orb-one {
+            width: 350px;
+            height: 350px;
+            background: rgba(91, 61, 245, 0.14);
+            top: 100px;
+            left: -120px;
+        }
+
+        .orb-two {
+            width: 400px;
+            height: 400px;
+            background: rgba(168, 120, 255, 0.13);
+            top: 650px;
+            right: -150px;
+            animation-delay: 2s;
+        }
+
+        .orb-three {
+            width: 250px;
+            height: 250px;
+            background: rgba(104, 150, 255, 0.10);
+            top: 1100px;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes floatOrb {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(30px, -25px);
+            }
+        }
+
+
+        /* =====================================================
+           CONTAINER
+        ===================================================== */
+
+        .container {
+            width: min(1180px, 92%);
+            margin: auto;
+            position: relative;
+            z-index: 2;
+        }
+
+
+        /* =====================================================
+           NAVBAR
+        ===================================================== */
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 78px;
+            background: rgba(255, 255, 255, 0.90);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(220, 221, 238, 0.7);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-inner {
+            width: min(1180px, 92%);
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* LOGO */
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -1px;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(
+                135deg,
+                #6b4cff,
+                #4c2de0
+            );
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            box-shadow: 0 8px 20px rgba(91, 61, 245, 0.25);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        /* NAV LINKS */
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 38px;
+        }
+
+        .nav-links a {
+            position: relative;
+            font-size: 15px;
+            font-weight: 600;
+            color: #4f5568;
+            transition: 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: -7px;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+
+        /* LOGIN BUTTON */
+
+        .login-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+
+            padding: 12px 22px;
+
+            border-radius: 12px;
+
+            background: var(--primary);
+            color: white !important;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            box-shadow: 0 10px 25px rgba(91, 61, 245, 0.25);
+
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(91, 61, 245, 0.32);
+        }
+
+
+        /* =====================================================
+           HERO
+        ===================================================== */
+
+        .hero {
+            min-height: 760px;
+            padding-top: 150px;
+            padding-bottom: 100px;
+
+            display: flex;
+            align-items: center;
+
+            position: relative;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 70px;
+            align-items: center;
+        }
+
+
+        /* HERO LEFT */
+
+        .hero-content {
+            animation: heroLeft 0.9s ease forwards;
+        }
+
+        @keyframes heroLeft {
+
+            from {
+                opacity: 0;
+                transform: translateX(-40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            background: white;
+            border: 1px solid var(--border);
+
+            padding: 9px 15px;
+
+            border-radius: 30px;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            color: var(--primary);
+
+            box-shadow: 0 8px 25px rgba(45, 43, 80, 0.05);
+
+            margin-bottom: 25px;
+        }
+
+        .badge span {
+            animation: sparkle 1.8s ease-in-out infinite;
+        }
+
+        @keyframes sparkle {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.3) rotate(10deg);
+            }
+        }
+
+        .hero h1 {
+            font-size: clamp(52px, 6vw, 78px);
+            line-height: 0.98;
+            letter-spacing: -4px;
+            font-weight: 800;
+            margin-bottom: 28px;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(
+                135deg,
+                #5b3df5,
+                #875dff
+            );
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-description {
+            max-width: 560px;
+
+            font-size: 18px;
+            line-height: 1.8;
+
+            color: var(--muted);
+
+            margin-bottom: 35px;
+        }
+
+
+        /* HERO BUTTONS */
+
+        .hero-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            padding: 16px 25px;
+
+            background: linear-gradient(
+                135deg,
+                #6846ff,
+                #5332e9
+            );
+
+            color: white;
+
+            border-radius: 14px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            box-shadow: 0 15px 30px rgba(91, 61, 245, 0.25);
+
+            transition: 0.3s ease;
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 35px rgba(91, 61, 245, 0.35);
+        }
+
+        .secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+
+            padding: 15px 24px;
+
+            background: white;
+
+            color: var(--primary);
+
+            border: 1px solid var(--border);
+
+            border-radius: 14px;
+
+            font-size: 15px;
+            font-weight: 700;
+
+            transition: 0.3s ease;
+        }
+
+        .secondary-btn:hover {
+            transform: translateY(-4px);
+            border-color: #c9c2ff;
+            box-shadow: 0 12px 25px rgba(30, 25, 80, 0.08);
+        }
+
+        .hero-note {
+            margin-top: 22px;
+            color: #7b8194;
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           DASHBOARD PREVIEW
+        ===================================================== */
+
+        .hero-visual {
+            animation: heroRight 1s ease forwards;
+        }
+
+        @keyframes heroRight {
+
+            from {
+                opacity: 0;
+                transform: translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.94);
+
+            border: 1px solid rgba(225, 226, 240, 0.9);
+
+            border-radius: 26px;
+
+            padding: 28px;
+
+            box-shadow:
+                0 35px 80px rgba(45, 42, 90, 0.14),
+                0 8px 25px rgba(45, 42, 90, 0.06);
+
+            animation: dashboardFloat 5s ease-in-out infinite;
+        }
+
+        @keyframes dashboardFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .dashboard-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .dashboard-dot {
+            width: 10px;
+            height: 10px;
+            background: #5b3df5;
+            border-radius: 50%;
+            box-shadow: 0 0 0 6px rgba(91, 61, 245, 0.10);
+        }
+
+        .welcome {
+            font-size: 12px;
+            color: #9095a7;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .productivity-title {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+
+        /* DASHBOARD STATS */
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #f7f7ff;
+            border: 1px solid #ebebf7;
+            border-radius: 15px;
+            padding: 16px;
+        }
+
+        .stat-icon {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #7d8293;
+            margin-top: 3px;
+        }
+
+
+        /* TASK ITEMS */
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-item {
+            display: grid;
+            grid-template-columns: 34px 1fr auto;
+            align-items: center;
+            gap: 12px;
+
+            padding: 16px;
+
+            border: 1px solid #e9e9f3;
+            border-radius: 15px;
+
+            background: white;
+
+            transition: 0.3s ease;
+        }
+
+        .task-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 10px 25px rgba(30, 30, 70, 0.07);
+        }
+
+        .task-check {
+            width: 30px;
+            height: 30px;
+
+            border-radius: 9px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #eeeaff;
+
+            color: var(--primary);
+
+            font-weight: 800;
+        }
+
+        .task-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .task-info {
+            font-size: 11px;
+            color: #888da0;
+            margin-top: 4px;
+        }
+
+        .task-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 7px 10px;
+            border-radius: 20px;
+        }
+
+        .completed {
+            color: #4d35dc;
+            background: #eeebff;
+        }
+
+        .progress {
+            color: #9a6700;
+            background: #fff5d9;
+        }
+
+
+        /* =====================================================
+           STATS SECTION
+        ===================================================== */
+
+        .stats-section {
+            padding: 40px 0 80px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .big-stat {
+            text-align: center;
+            padding: 25px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            transition: 0.3s ease;
+        }
+
+        .big-stat:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 35px rgba(40, 35, 80, 0.08);
+        }
+
+        .big-number {
+            color: var(--primary);
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        .big-label {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           FEATURES
+        ===================================================== */
+
+        .features-section {
+            padding: 110px 0;
+            background: white;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .section-label {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .section-heading h2 {
+            font-size: 42px;
+            letter-spacing: -1.5px;
+            margin-bottom: 15px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 55px;
+        }
+
+        .feature-card {
+            position: relative;
+
+            background: #fbfbff;
+
+            border: 1px solid var(--border);
+
+            border-radius: 22px;
+
+            padding: 32px;
+
+            min-height: 260px;
+
+            transition: all 0.35s ease;
+
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: "";
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: rgba(91, 61, 245, 0.08);
+            top: -60px;
+            right: -50px;
+            transition: 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: #d9d3ff;
+            box-shadow: 0 20px 45px rgba(45, 40, 100, 0.10);
+        }
+
+        .feature-card:hover::before {
+            transform: scale(1.5);
+        }
+
+        .feature-number {
+            font-size: 13px;
+            font-weight: 700;
+            color: #9ba0b2;
+            margin-bottom: 30px;
+        }
+
+        .feature-icon {
+            width: 55px;
+            height: 55px;
+
+            border-radius: 17px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #efedff;
+
+            color: var(--primary);
+
+            font-size: 24px;
+
+            margin-bottom: 25px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+
+        /* =====================================================
+           ABOUT
+        ===================================================== */
+
+        .about-section {
+            padding: 110px 0;
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .about-label {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .about-content h2 {
+            font-size: 45px;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 20px;
+        }
+
+        .about-content p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .check-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .check {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #ece9ff;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+
+        /* ABOUT VISUAL */
+
+        .about-card {
+            background: linear-gradient(
+                145deg,
+                #5b3df5,
+                #7b5cff
+            );
+
+            border-radius: 30px;
+
+            padding: 45px;
+
+            color: white;
+
+            min-height: 360px;
+
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+
+            box-shadow: 0 30px 60px rgba(91, 61, 245, 0.25);
+
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-card::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.20);
+            right: -70px;
+            top: -70px;
+        }
+
+        .about-card-title {
+            font-size: 27px;
+            font-weight: 800;
+            max-width: 300px;
+        }
+
+        .about-progress {
+            margin-top: 25px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .progress-bar {
+            height: 9px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.22);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 78%;
+            height: 100%;
+            border-radius: 20px;
+            background: white;
+            animation: progressGrow 1.8s ease;
+        }
+
+        @keyframes progressGrow {
+
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 78%;
+            }
+        }
+
+
+        /* =====================================================
+           CTA
+        ===================================================== */
+
+        .cta-section {
+            padding: 100px 0;
+        }
+
+        .cta-box {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+
+            padding: 70px 40px;
+
+            text-align: center;
+
+            box-shadow: 0 25px 60px rgba(35, 30, 90, 0.08);
+        }
+
+        .cta-box h2 {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .cta-box p {
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+
+        /* =====================================================
+           CONTACT
+        ===================================================== */
+
+        .contact-section {
+            padding: 100px 0;
+            background: #fff;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .contact-card {
+            padding: 35px;
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            background: #fbfbff;
+        }
+
+        .contact-card h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .contact-card p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .email-box {
+            margin-top: 22px;
+            padding: 15px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+
+        /* =====================================================
+           FOOTER
+        ===================================================== */
+
+        footer {
+            background: #111325;
+            color: white;
+            padding: 60px 0 25px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr;
+            gap: 50px;
+            padding-bottom: 45px;
+        }
+
+        .footer-logo {
+            font-size: 25px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .footer-about {
+            color: #9da2b5;
+            line-height: 1.7;
+            max-width: 350px;
+        }
+
+        .footer-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .footer-links a {
+            color: #9da2b5;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 22px;
+
+            display: flex;
+            justify-content: space-between;
+
+            color: #777d91;
+            font-size: 13px;
+        }
+
+
+        /* =====================================================
+           MOBILE MENU BUTTON
+        ===================================================== */
+
+        .menu-btn {
+            display: none;
+
+            border: none;
+            background: #f0efff;
+
+            width: 42px;
+            height: 42px;
+
+            border-radius: 11px;
+
+            color: var(--primary);
+            font-size: 20px;
+
+            cursor: pointer;
+        }
+
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .nav-links {
+                display: none;
+            }
+
+            .menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 55px;
+            }
+
+            .hero {
+                padding-top: 130px;
+            }
+
+            .hero-content {
+                text-align: center;
+            }
+
+            .hero-description {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .hero-note {
+                text-align: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            .container {
+                width: 90%;
+            }
+
+            .logo {
+                font-size: 22px;
+            }
+
+            .logo-icon {
+                width: 37px;
+                height: 37px;
+                font-size: 19px;
+            }
+
+            .login-btn {
+                padding: 10px 15px;
+                font-size: 13px;
+            }
+
+            .hero {
+                min-height: auto;
+                padding-top: 125px;
+                padding-bottom: 70px;
+            }
+
+            .hero h1 {
+                font-size: 50px;
+                letter-spacing: -2.5px;
+            }
+
+            .hero-description {
+                font-size: 16px;
+            }
+
+            .dashboard-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .task-item {
+                grid-template-columns: 30px 1fr;
+            }
+
+            .task-status {
+                display: none;
+            }
+
+            .section-heading h2 {
+                font-size: 34px;
+            }
+
+            .about-content h2 {
+                font-size: 35px;
+            }
+
+            .cta-box h2 {
+                font-size: 32px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="page">
+
+    <!-- BACKGROUND ANIMATIONS -->
+    <div class="background-orb orb-one"></div>
+    <div class="background-orb orb-two"></div>
+    <div class="background-orb orb-three"></div>
+
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
+
+    <header class="navbar">
+
+        <div class="nav-inner">
+
+            <a href="{% url 'home' %}" class="logo">
+
+                <span class="logo-icon">✓</span>
+
+                <span>TaskFlow</span>
+
+            </a>
+
+
+            <nav class="nav-links">
+
+                <a href="#home">Home</a>
+
+                <a href="#features">Features</a>
+
+                <a href="#about">About</a>
+
+                <a href="#contact">Contact</a>
+
+            </nav>
+
+
+            <a href="{% url 'login' %}" class="login-btn">
+
+                Login →
+
+            </a>
+
+        </div>
+
+    </header>
+
+
+
+    <!-- =====================================================
+         HERO
+    ====================================================== -->
+
+    <main>
+
+        <section class="hero" id="home">
+
+            <div class="container">
+
+                <div class="hero-grid">
+
+
+                    <!-- LEFT -->
+
+                    <div class="hero-content">
+
+                        <div class="badge">
+
+                            <span>✨</span>
+
+                            Smart productivity starts here
+
+                        </div>
+
+
+                        <h1>
+
+                            Achieve more.
+
+                            <br>
+
+                            <span class="gradient-text">
+                                Stress less.
+                            </span>
+
+                        </h1>
+
+
+                        <p class="hero-description">
+
+                            TaskFlow helps you organize your daily tasks,
+                            track your progress, manage priorities,
+                            and stay focused on what really matters.
+
+                        </p>
+
+
+                        <div class="hero-buttons">
+
+                            <a
+                                href="{% url 'register' %}"
+                                class="primary-btn"
+                            >
+
+                                Get Started →
+
+                            </a>
+
+
+                            <a
+                                href="#features"
+                                class="secondary-btn"
+                            >
+
+                                Explore Features ↓
+
+                            </a>
+
+                        </div>
+
+
+                        <div class="hero-note">
+
+                            🚀 Simple. Powerful. Organized.
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- RIGHT -->
+
+                    <div class="hero-visual">
+
+                        <div class="dashboard-card">
+
+
+                            <div class="dashboard-top">
+
+                                <div class="dashboard-title">
+                                    TaskFlow Dashboard
+                                </div>
+
+                                <div class="dashboard-dot"></div>
+
+                            </div>
+
+
+                            <div class="welcome">
+                                WELCOME BACK
+                            </div>
+
+
+                            <div class="productivity-title">
+                                Your productivity
+                            </div>
+
+
+                            <!-- STATS -->
+
+                            <div class="dashboard-stats">
+
+                                <div class="stat-box">
+
+                                    <div class="stat-icon">
+                                        📋
+                                    </div>
+
+                                    <div class="stat-number">
+                                        12
+                                    </div>
+
+                                    <div class="stat-label">
+                                        Total Tasks
+                                    </div>
+
+                                </div>
+
+
+                                <div class="stat-box">
+
+                                    <div class="stat-icon">
+                                        ⏳
+                                    </div>
+
+                                    <div class="stat-number">
+                                        5
+                                    </div>
+
+                                    <div class="stat-label">
+                                        In Progress
+                                    </div>
+
+                                </div>
+
+
+                                <div class="stat-box">
+
+                                    <div class="stat-icon">
+                                        ✓
+                                    </div>
+
+                                    <div class="stat-number">
+                                        7
+                                    </div>
+
+                                    <div class="stat-label">
+                                        Completed
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- TASKS -->
+
+                            <div class="task-list">
+
+
+                                <div class="task-item">
+
+                                    <div class="task-check">
+                                        ✓
+                                    </div>
+
+
+                                    <div>
+
+                                        <div class="task-name">
+                                            Complete project documentation
+                                        </div>
+
+                                        <div class="task-info">
+                                            Today · High Priority
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="task-status completed">
+                                        Completed
+                                    </div>
+
+                                </div>
+
+
+
+                                <div class="task-item">
+
+                                    <div class="task-check">
+                                        •
+                                    </div>
+
+
+                                    <div>
+
+                                        <div class="task-name">
+                                            Prepare presentation
+                                        </div>
+
+                                        <div class="task-info">
+                                            Tomorrow · Medium Priority
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="task-status progress">
+                                        In Progress
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             STATS
+        ====================================================== -->
+
+        <section class="stats-section">
+
+            <div class="container">
+
+                <div class="stats-grid">
+
+
+                    <div class="big-stat">
+
+                        <div class="big-number">
+                            12+
+                        </div>
+
+                        <div class="big-label">
+                            Tasks Managed
+                        </div>
+
+                    </div>
+
+
+                    <div class="big-stat">
+
+                        <div class="big-number">
+                            78%
+                        </div>
+
+                        <div class="big-label">
+                            Productivity
+                        </div>
+
+                    </div>
+
+
+                    <div class="big-stat">
+
+                        <div class="big-number">
+                            24/7
+                        </div>
+
+                        <div class="big-label">
+                            Organized Workflow
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             FEATURES
+        ====================================================== -->
+
+        <section class="features-section" id="features">
+
+            <div class="container">
+
+
+                <div class="section-heading">
+
+                    <div class="section-label">
+                        Powerful Features
+                    </div>
+
+                    <h2>
+                        Everything you need to stay organized.
+                    </h2>
+
+                    <p>
+                        Manage your work effortlessly with a simple
+                        and beautiful task management experience.
+                    </p>
+
+                </div>
+
+
+
+                <div class="features-grid">
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-number">
+                            01
+                        </div>
+
+                        <div class="feature-icon">
+                            ✓
+                        </div>
+
+                        <h3>
+                            Create Tasks
+                        </h3>
+
+                        <p>
+                            Create daily, weekly and monthly tasks
+                            and keep all your work organized in one place.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-number">
+                            02
+                        </div>
+
+                        <div class="feature-icon">
+                            ◷
+                        </div>
+
+                        <h3>
+                            Track Progress
+                        </h3>
+
+                        <p>
+                            Monitor pending, in-progress and completed
+                            tasks so you always know what comes next.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-number">
+                            03
+                        </div>
+
+                        <div class="feature-icon">
+                            ★
+                        </div>
+
+                        <h3>
+                            Stay Organized
+                        </h3>
+
+                        <p>
+                            Manage priorities, due dates and tasks
+                            from one clean and beautiful dashboard.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             ABOUT
+        ====================================================== -->
+
+        <section class="about-section" id="about">
+
+            <div class="container">
+
+                <div class="about-grid">
+
+
+                    <div class="about-content">
+
+                        <div class="about-label">
+                            ABOUT TASKFLOW
+                        </div>
+
+                        <h2>
+                            Turn your plans into progress.
+                        </h2>
+
+                        <p>
+                            TaskFlow is a modern task management
+                            platform designed to make organizing
+                            your work simple, visual and enjoyable.
+                        </p>
+
+                        <p>
+                            Create tasks, assign priorities, set due
+                            dates, track progress and complete your
+                            goals from one beautiful dashboard.
+                        </p>
+
+
+                        <div class="check-list">
+
+                            <div class="check-item">
+
+                                <span class="check">✓</span>
+
+                                Simple task management
+
+                            </div>
+
+
+                            <div class="check-item">
+
+                                <span class="check">✓</span>
+
+                                Personal dashboard
+
+                            </div>
+
+
+                            <div class="check-item">
+
+                                <span class="check">✓</span>
+
+                                Progress tracking
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="about-card">
+
+                        <div>
+
+                            <div class="about-card-title">
+                                Make every day count.
+                            </div>
+
+                            <p style="margin-top:15px; opacity:.85;">
+                                Keep moving forward 🚀
+                            </p>
+
+                        </div>
+
+
+                        <div class="about-progress">
+
+                            <div class="progress-label">
+
+                                <span>
+                                    Productivity
+                                </span>
+
+                                <strong>
+                                    78%
+                                </strong>
+
+                            </div>
+
+
+                            <div class="progress-bar">
+
+                                <div class="progress-fill"></div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             CTA
+        ====================================================== -->
+
+        <section class="cta-section">
+
+            <div class="container">
+
+                <div class="cta-box">
+
+                    <h2>
+                        Ready to get organized?
+                    </h2>
+
+                    <p>
+                        Start managing your tasks smarter today.
+                    </p>
+
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="primary-btn"
+                    >
+
+                        Create Your Account →
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             CONTACT
+        ====================================================== -->
+
+        <section class="contact-section" id="contact">
+
+            <div class="container">
+
+                <div class="contact-grid">
+
+
+                    <div class="contact-card">
+
+                        <div class="section-label">
+                            GET IN TOUCH
+                        </div>
+
+                        <h3>
+                            Have a question?
+                        </h3>
+
+                        <p>
+                            We'd love to hear from you.
+                            Reach out to the TaskFlow team.
+                        </p>
+
+
+                        <div class="email-box">
+
+                            ✉️ &nbsp;
+                            support@taskflow.com
+
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="contact-card">
+
+                        <div class="section-label">
+                            SUPPORT
+                        </div>
+
+                        <h3>
+                            We're here to help
+                        </h3>
+
+                        <p>
+                            Questions about TaskFlow?
+                            Our team is always ready to help
+                            you organize, focus and achieve.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
+
+    <footer>
+
+        <div class="container">
+
+            <div class="footer-grid">
+
+
+                <div>
+
+                    <div class="footer-logo">
+                        ✓ TaskFlow
+                    </div>
+
+                    <p class="footer-about">
+                        Organize your work, manage your tasks
+                        and achieve more with TaskFlow.
+                    </p>
+
+                </div>
+
+
+
+                <div>
+
+                    <div class="footer-title">
+                        Quick Links
+                    </div>
+
+                    <div class="footer-links">
+
+                        <a href="#home">
+                            Home
+                        </a>
+
+                        <a href="#features">
+                            Features
+                        </a>
+
+                        <a href="#about">
+                            About
+                        </a>
+
+                        <a href="#contact">
+                            Contact
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+
+                <div>
+
+                    <div class="footer-title">
+                        Account
+                    </div>
+
+                    <div class="footer-links">
+
+                        <a href="{% url 'login' %}">
+                            Login
+                        </a>
+
+                        <a href="{% url 'register' %}">
+                            Register
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <span>
+                    © 2026 TaskFlow. All Rights Reserved.
+                </span>
+
+                <span>
+                    Organize. Focus. Achieve.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+</div>
+
+
+</body>
+</html>
